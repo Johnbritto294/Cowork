@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Stackly Co-Working</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f0328;--ink2:#1a0842;--surface:#2a0870;
+  --glass:rgba(255,255,255,.04);--glass-border:rgba(212,175,55,.12);
+  --accent:#D4AF37;--accent2:#FAF3E0;--accent3:#FFF8E7;
+  --gold:#D4AF37;--muted:#C4A86A;--text-light:#FAF3E0;
+  --radius:16px;--radius-lg:24px;--transition:cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:'Inter',sans-serif;background:var(--ink);color:var(--text-light);min-height:100vh}
+
+/* ── NAV ─────────────────────────────────────────── */
+nav{position:fixed;top:0;left:0;right:0;z-index:999;padding:0 48px;height:72px;display:flex;align-items:center;justify-content:space-between;background:rgba(15,3,40,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-logo{text-decoration:none;display:flex;align-items:center;flex-shrink:0}
+.nav-logo img{height:36px;width:auto;object-fit:contain}
+.nav-right{display:flex;align-items:center;gap:12px}
+.user-pill{display:flex;align-items:center;gap:10px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.25);border-radius:99px;padding:6px 16px 6px 8px;cursor:default}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:var(--ink);flex-shrink:0;text-transform:uppercase}
+.user-email{font-size:.82rem;font-weight:500;color:rgba(255,255,255,.85);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-role-badge{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.04em;flex-shrink:0}
+.role-member{background:rgba(80,180,120,.2);color:#5cb87a;border:1px solid rgba(80,180,120,.3)}
+.role-admin{background:rgba(220,80,80,.2);color:#f06060;border:1px solid rgba(220,80,80,.3)}
+.btn-logout{border:1.5px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);background:transparent;padding:8px 18px;border-radius:99px;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .25s ease;font-family:'Inter',sans-serif}
+.btn-logout:hover{border-color:rgba(220,80,80,.6);color:#f06060;background:rgba(220,80,80,.08)}
+.nav-home-link{color:rgba(255,255,255,.6);text-decoration:none;font-size:.87rem;font-weight:500;padding:8px 14px;border-radius:8px;transition:all .2s ease}
+.nav-home-link:hover{color:#fff;background:rgba(255,255,255,.06)}
+
+/* ── LAYOUT ──────────────────────────────────────── */
+.dash-wrap{min-height:100vh;padding-top:72px;display:flex}
+.sidebar{width:240px;flex-shrink:0;background:rgba(255,255,255,.02);border-right:1px solid rgba(255,255,255,.06);padding:32px 0;position:fixed;top:72px;bottom:0;overflow-y:auto;display:flex;flex-direction:column}
+.sidebar-nav-links{flex:1}
+.sidebar-logout{margin:auto 12px 12px;padding:11px 18px;display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.5);font-size:.85rem;font-weight:500;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;font-family:'Inter',sans-serif;transition:all .2s ease;width:calc(100% - 24px)}
+.sidebar-logout:hover{color:#f06060;border-color:rgba(220,80,80,.3);background:rgba(220,80,80,.08)}
+.sidebar-label{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 24px;margin-bottom:8px;margin-top:24px}
+.sidebar-label:first-child{margin-top:0}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,.6);text-decoration:none;font-size:.88rem;font-weight:500;transition:all .2s ease;border-right:3px solid transparent;cursor:pointer;border:none;background:none;width:100%;font-family:'Inter',sans-serif;text-align:left}
+.sidebar-link:hover{color:#fff;background:rgba(255,255,255,.04)}
+.sidebar-link.active{color:var(--accent);background:rgba(212,175,55,.07);border-right:3px solid var(--accent)}
+.sidebar-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+.main-content{flex:1;margin-left:240px;padding:36px 40px;max-width:calc(100vw - 240px)}
+
+/* ── GREETING ────────────────────────────────────── */
+.dash-greeting{margin-bottom:32px}
+.dash-greeting h1{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.dash-greeting p{color:rgba(255,255,255,.5);font-size:.92rem}
+.greeting-gold{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ── STATS CARDS ─────────────────────────────────── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px}
+.stat-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:24px;transition:all .3s ease;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.stat-card.green::before{background:linear-gradient(90deg,#4ade80,#22c55e)}
+.stat-card.blue::before{background:linear-gradient(90deg,#60a5fa,#3b82f6)}
+.stat-card.purple::before{background:linear-gradient(90deg,#a78bfa,#7c3aed)}
+.stat-card:hover{border-color:rgba(212,175,55,.2);transform:translateY(-3px);background:rgba(255,255,255,.05)}
+.stat-icon{font-size:1.6rem;margin-bottom:14px}
+.stat-value{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1;margin-bottom:4px}
+.stat-label{font-size:.78rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.stat-change{font-size:.75rem;margin-top:8px;font-weight:600}
+.stat-change.up{color:#4ade80}
+.stat-change.down{color:#f87171}
+
+/* ── SECTION CARD ────────────────────────────────── */
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:var(--radius-lg);overflow:hidden}
+.card-header{padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.card-title{font-size:1rem;font-weight:700;color:#fff}
+.card-sub{font-size:.8rem;color:rgba(255,255,255,.4)}
+.card-body{padding:0 28px 28px}
+
+/* ── TABLE ───────────────────────────────────────── */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:10px 16px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
+.data-table td{padding:14px 16px;font-size:.87rem;color:rgba(255,255,255,.75);border-bottom:1px solid rgba(255,255,255,.04)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+.status-pill{display:inline-block;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:99px;letter-spacing:.04em}
+.status-active{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.25)}
+.status-pending{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.25)}
+.status-expired{background:rgba(248,113,113,.15);color:#f87171;border:1px solid rgba(248,113,113,.25)}
+
+/* ── PROFILE CARD ────────────────────────────────── */
+.profile-card{display:flex;align-items:center;gap:24px;background:linear-gradient(135deg,rgba(212,175,55,.1),rgba(250,243,224,.05));border:1px solid rgba(212,175,55,.2);border-radius:var(--radius-lg);padding:32px;margin-bottom:28px}
+.profile-avatar-lg{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.8rem;color:var(--ink);flex-shrink:0;text-transform:uppercase}
+.profile-info h2{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:4px}
+.profile-info p{font-size:.85rem;color:rgba(255,255,255,.5);margin-bottom:10px}
+.profile-meta{display:flex;gap:16px;flex-wrap:wrap}
+.profile-tag{font-size:.75rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:4px 12px;color:rgba(255,255,255,.7)}
+
+/* ── QUICK ACTIONS ───────────────────────────────── */
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
+.quick-btn{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:22px;text-align:center;cursor:pointer;transition:all .3s ease;text-decoration:none;color:inherit}
+.quick-btn:hover{border-color:var(--accent);background:rgba(212,175,55,.06);transform:translateY(-3px)}
+.quick-icon{font-size:1.8rem;margin-bottom:10px}
+.quick-label{font-size:.85rem;font-weight:600;color:rgba(255,255,255,.8)}
+
+/* ── BOOKING ITEM ────────────────────────────────── */
+.booking-item{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.booking-item:last-child{border-bottom:none}
+.booking-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.booking-dot.active{background:#4ade80}
+.booking-dot.upcoming{background:#fbbf24}
+.booking-dot.past{background:rgba(255,255,255,.2)}
+.booking-info{flex:1}
+.booking-space{font-size:.9rem;font-weight:600;margin-bottom:2px}
+.booking-date{font-size:.78rem;color:rgba(255,255,255,.4)}
+.booking-price{font-size:.88rem;font-weight:700;color:var(--accent)}
+
+/* ── MEMBERSHIP CARD ─────────────────────────────── */
+.membership-card{background:linear-gradient(135deg,rgba(212,175,55,.15),rgba(180,140,20,.08));border:1px solid rgba(212,175,55,.3);border-radius:var(--radius-lg);padding:28px;position:relative;overflow:hidden;margin-bottom:20px}
+.membership-card::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(212,175,55,.12)}
+.membership-name{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.membership-plan{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:4px}
+.membership-expires{font-size:.8rem;color:rgba(255,255,255,.5)}
+.membership-bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:18px}
+.membership-progress{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;width:72%}
+
+/* ── ADMIN SPECIFIC ──────────────────────────────── */
+.admin-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px}
+.revenue-bar-chart{display:flex;align-items:flex-end;gap:8px;height:140px;padding:0 4px}
+.rev-bar{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(to top,rgba(212,175,55,.7),rgba(212,175,55,.3));transition:all .3s ease;cursor:default;min-width:28px}
+.rev-bar:hover{background:linear-gradient(to top,var(--accent),rgba(212,175,55,.6))}
+.rev-months{display:flex;gap:8px;padding:8px 4px 0;border-top:1px solid rgba(255,255,255,.06)}
+.rev-month{flex:1;text-align:center;font-size:.65rem;color:rgba(255,255,255,.35);font-weight:600}
+.user-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.user-row:last-child{border-bottom:none}
+.user-mini-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:var(--ink);flex-shrink:0;text-transform:uppercase}
+.user-row-info{flex:1}
+.user-row-name{font-size:.87rem;font-weight:600;margin-bottom:2px}
+.user-row-email{font-size:.75rem;color:rgba(255,255,255,.4)}
+.btn-sm{font-size:.75rem;font-weight:600;padding:5px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s ease;font-family:'Inter',sans-serif}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── CONTENT PANELS ──────────────────────────────── */
+.dash-panel{display:none}
+.dash-panel.active{display:block}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+
+/* ── MOBILE ──────────────────────────────────────── */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:10px;background:none;border:none;z-index:2001}
+.hamburger span{width:22px;height:2px;background:#fff;border-radius:2px;transition:all .3s ease;display:block}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{display:none;position:fixed;top:72px;left:0;right:0;bottom:0;background:rgba(10,2,30,0.98);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);z-index:2000;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 0;gap:0;overflow-y:auto}
+.mobile-menu.open{display:flex}
+.mobile-sidebar{display:none}
+
+@media(max-width:1024px){
+  nav{padding:0 24px}
+  .sidebar{display:none}
+  .main-content{margin-left:0;max-width:100vw;padding:24px}
+  .mobile-sidebar{display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.02);border-radius:var(--radius);padding:8px;margin-bottom:24px;min-height:200px}
+  .mobile-sidebar .sidebar-logout{margin-top:auto}
+  .mobile-sidebar .sidebar-link{border-radius:10px;border-right:none!important}
+  .mobile-sidebar .sidebar-link.active{border-right:none!important;background:rgba(212,175,55,.1)}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .quick-grid{grid-template-columns:1fr 1fr}
+  .two-col{grid-template-columns:1fr}
+  .hamburger{display:flex}
+  .nav-right{gap:8px}
+  .user-email{max-width:110px}
+  .admin-kpi-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .stat-grid{grid-template-columns:1fr}
+  .quick-grid{grid-template-columns:1fr}
+  .admin-kpi-row{grid-template-columns:1fr}
+  .profile-card{flex-direction:column;text-align:center}
+  .user-email{display:none}
+  .user-pill{padding:6px}
+  .main-content{padding:16px}
+  nav{padding:0 16px}
+}
+
+/* ─── STAGGERED REVEAL & PARALLAX CSS ───────── */
+body.js-animated .anim-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+body.js-animated .anim-word-inner {
+  display: inline-block;
+  transform: translateY(102%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+body.js-animated .anim-letter {
+  display: inline-block;
+  transform: translateY(102%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.parallax-img-wrap {
+  overflow: hidden;
+  position: relative;
+}
+.parallax-img {
+  will-change: transform;
+}
+
+/* Modern sliding underline for nav links */
+.nav-links a::after {
+  content: '' !important;
+  position: absolute !important;
+  bottom: 4px !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 2px !important;
+  background: var(--accent) !important;
+  transform: scaleX(0) !important;
+  transform-origin: right !important;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  border-radius: 99px !important;
+}
+.nav-links a:hover::after {
+  transform: scaleX(1) !important;
+  transform-origin: left !important;
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="nav-logo">
+    <img src="images/logo_gold.webp" alt="Stackly" width="120" height="36">
+  </a>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div class="nav-right">
+      <div class="user-pill">
+        <div class="user-avatar" id="navAvatar">?</div>
+        <span class="user-email" id="navEmail">loading...</span>
+        <span class="user-role-badge" id="navRoleBadge">—</span>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <div id="mobileSidebarLinks"></div>
+  <div style="height:1px;width:80%;background:rgba(255,255,255,.1)"></div>
+  <span id="mobileEmail" style="font-size:.85rem;color:rgba(255,255,255,.55)"></span>
+  <button class="btn-logout" id="mobileLogout" style="padding:12px 32px;font-size:.9rem">Logout</button>
+</div>
+
+<!-- DASHBOARD LAYOUT -->
+<div class="dash-wrap">
+
+  <!-- SIDEBAR (desktop) -->
+  <aside class="sidebar">
+    <div class="sidebar-nav-links" id="sidebar"></div>
+    <button class="sidebar-logout" id="logoutBtn">🚪 Logout</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- MOBILE SIDEBAR -->
+    <div class="mobile-sidebar" id="mobileSidebar"></div>
+
+    <!-- GREETING -->
+    <div class="dash-greeting">
+      <h1>Good day, <span class="greeting-gold" id="greetingName">User</span> 👋</h1>
+      <p id="greetingRole">Loading your dashboard...</p>
+    </div>
+
+    <!-- MEMBER PANELS -->
+    <div id="member-dash" style="display:none">
+
+      <!-- Dashboard -->
+      <div class="dash-panel active" id="panel-dashboard">
+        <div class="dash-greeting" style="margin-bottom:28px">
+          <h1 style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;color:#fff;margin:0">Welcome back, <span class="greeting-gold" id="dashGreetingName">User</span></h1>
+          <p style="color:rgba(250,243,224,.6);margin:6px 0 0;font-size:.95rem">Here's your workspace at a glance.</p>
+        </div>
+        <div class="stat-grid" style="margin-bottom:28px">
+          <div class="stat-card gold">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">Total Bookings</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">2</div>
+            <div class="stat-label">Active Now</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-value">Gold</div>
+            <div class="stat-label">Membership Tier</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:28px 32px">
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;margin:0 0 16px">Quick Actions</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">
+            <button onclick="location.href='404.html'" style="padding:14px 18px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);border-radius:12px;color:var(--accent);font-weight:600;font-size:.85rem;cursor:pointer;font-family:inherit;transition:all .2s ease" onmouseover="this.style.background='rgba(212,175,55,.16)'" onmouseout="this.style.background='rgba(212,175,55,.08)'">📅 New Booking</button>
+            <button onclick="location.href='404.html'" style="padding:14px 18px;background:rgba(255,255,255,.04);border:1px solid var(--glass-border);border-radius:12px;color:rgba(255,255,255,.7);font-weight:600;font-size:.85rem;cursor:pointer;font-family:inherit;transition:all .2s ease" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='rgba(255,255,255,.04)'">👤 Edit Profile</button>
+            <button onclick="location.href='404.html'" style="padding:14px 18px;background:rgba(255,255,255,.04);border:1px solid var(--glass-border);border-radius:12px;color:rgba(255,255,255,.7);font-weight:600;font-size:.85rem;cursor:pointer;font-family:inherit;transition:all .2s ease" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='rgba(255,255,255,.04)'">🎟️ Redeem Pass</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview -->
+      <div class="dash-panel" id="panel-overview">
+        <div class="profile-card" id="profileCard">
+          <div class="profile-avatar-lg" id="profileAvatar">U</div>
+          <div class="profile-info">
+            <h2 id="profileName">Member</h2>
+            <p id="profileEmail">user@stackly.in</p>
+            <div class="profile-meta">
+              <span class="profile-tag">👤 Member</span>
+              <span class="profile-tag" id="memberSince">Since June 2025</span>
+              <span class="profile-tag">📍 Bengaluru</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card gold">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-change up">↑ 3 this month</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">2</div>
+            <div class="stat-label">Active Now</div>
+            <div class="stat-change up">↑ On track</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">🕐</div>
+            <div class="stat-value">48h</div>
+            <div class="stat-label">Hours Used</div>
+            <div class="stat-change up">↑ 12h this week</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value">₹8.4k</div>
+            <div class="stat-label">Total Spent</div>
+            <div class="stat-change down">↓ Budget on limit</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">My Membership</div><div class="card-sub">Current plan & usage</div></div>
+            </div>
+            <div class="card-body">
+              <div class="membership-card">
+                <div class="membership-name">Current Plan</div>
+                <div class="membership-plan">Professional</div>
+                <div class="membership-expires">Expires: 31 July 2026 · Auto-renews</div>
+                <div class="membership-bar"><div class="membership-progress"></div></div>
+                <div style="font-size:.75rem;color:rgba(255,255,255,.4);margin-top:6px">72% of monthly hours used</div>
+              </div>
+              <div style="display:flex;gap:10px">
+                <button class="btn-sm" style="flex:1;padding:10px;font-size:.82rem" onclick="location.href='404.html'">Upgrade Plan</button>
+                <button class="btn-sm" style="flex:1;padding:10px;font-size:.82rem" onclick="location.href='404.html'">View Benefits</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Quick Actions</div><div class="card-sub">Book, manage, explore</div></div>
+            </div>
+            <div class="card-body">
+              <div class="quick-grid" style="grid-template-columns:1fr 1fr 1fr;gap:12px">
+                <div class="quick-btn"><div class="quick-icon">🏢</div><div class="quick-label">Book Space</div></div>
+                <div class="quick-btn"><div class="quick-icon">📅</div><div class="quick-label">Schedule</div></div>
+                <div class="quick-btn"><div class="quick-icon">🧾</div><div class="quick-label">Invoices</div></div>
+                <div class="quick-btn"><div class="quick-icon">👥</div><div class="quick-label">Community</div></div>
+                <div class="quick-btn"><div class="quick-icon">📞</div><div class="quick-label">Support</div></div>
+                <div class="quick-btn"><div class="quick-icon">⚙️</div><div class="quick-label">Settings</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bookings -->
+      <div class="dash-panel" id="panel-bookings">
+        <div class="card" style="margin-bottom:24px">
+          <div class="card-header">
+            <div><div class="card-title">My Bookings</div><div class="card-sub">All your workspace reservations</div></div>
+            <button class="btn-sm" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--ink);border:none;padding:9px 18px;font-size:.82rem;cursor:pointer" onclick="location.href='404.html'">+ New Booking</button>
+          </div>
+          <div class="card-body">
+            <table class="data-table">
+              <thead><tr><th>Space</th><th>Date</th><th>Duration</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Private Office 4A</td><td>22 Jun 2026</td><td>8h</td><td>₹1,200</td><td><span class="status-pill status-active">Active</span></td></tr>
+                <tr><td>Hot Desk Zone B</td><td>21 Jun 2026</td><td>4h</td><td>₹400</td><td><span class="status-pill status-active">Active</span></td></tr>
+                <tr><td>Meeting Room 2</td><td>18 Jun 2026</td><td>2h</td><td>₹800</td><td><span class="status-pill status-pending">Upcoming</span></td></tr>
+                <tr><td>Event Hall</td><td>15 Jun 2026</td><td>6h</td><td>₹3,600</td><td><span class="status-pill status-expired">Completed</span></td></tr>
+                <tr><td>Private Office 2B</td><td>10 Jun 2026</td><td>8h</td><td>₹1,200</td><td><span class="status-pill status-expired">Completed</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div class="dash-panel" id="panel-profile">
+        <div class="card" style="max-width:540px">
+          <div class="card-header"><div><div class="card-title">My Profile</div><div class="card-sub">Manage your account details</div></div></div>
+          <div class="card-body">
+            <div style="text-align:center;margin-bottom:28px">
+              <div class="profile-avatar-lg" id="profileAvatar2" style="margin:0 auto 12px">U</div>
+              <div style="font-size:.8rem;color:rgba(255,255,255,.4)">Member since June 2025</div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+              <label style="font-size:.8rem;font-weight:600;color:rgba(255,255,255,.5);display:block;margin-bottom:6px">Full Name</label>
+              <input type="text" id="profileNameInput" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 16px;color:#fff;font-size:.9rem;outline:none;font-family:'Inter',sans-serif">
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+              <label style="font-size:.8rem;font-weight:600;color:rgba(255,255,255,.5);display:block;margin-bottom:6px">Email</label>
+              <input type="email" id="profileEmailInput" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 16px;color:rgba(255,255,255,.5);font-size:.9rem;outline:none;font-family:'Inter',sans-serif" readonly>
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+              <label style="font-size:.8rem;font-weight:600;color:rgba(255,255,255,.5);display:block;margin-bottom:6px">Phone</label>
+              <input type="tel" placeholder="+91 98765 43210" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 16px;color:#fff;font-size:.9rem;outline:none;font-family:'Inter',sans-serif">
+            </div>
+            <button class="btn-sm" style="width:100%;padding:12px;font-size:.88rem;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--ink);border:none;cursor:pointer" onclick="location.href='404.html'">Save Changes</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /member-dash -->
+
+    <!-- ADMIN PANELS -->
+    <div id="admin-dash" style="display:none">
+
+      <!-- Dashboard -->
+      <div class="dash-panel active" id="admin-panel-dashboard">
+        <div class="dash-greeting" style="margin-bottom:28px">
+          <h1 style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;color:#fff;margin:0">Admin Dashboard</h1>
+          <p style="color:rgba(250,243,224,.6);margin:6px 0 0;font-size:.95rem">Full system overview and controls.</p>
+        </div>
+        <div class="admin-kpi-row" style="margin-bottom:28px">
+          <div class="stat-card gold">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value">284</div>
+            <div class="stat-label">Total Members</div>
+            <div class="stat-change up">↑ 12 this month</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-value">156</div>
+            <div class="stat-label">Active Bookings</div>
+            <div class="stat-change up">↑ 8%</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value">₹4.2L</div>
+            <div class="stat-label">Monthly Revenue</div>
+            <div class="stat-change up">↑ 22%</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:28px 32px">
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;margin:0 0 16px">Quick Actions</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">
+            <button onclick="switchPanel('admin-panel-bookings')" style="padding:14px 18px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);border-radius:12px;color:var(--accent);font-weight:600;font-size:.85rem;cursor:pointer;font-family:inherit;transition:all .2s ease" onmouseover="this.style.background='rgba(212,175,55,.16)'" onmouseout="this.style.background='rgba(212,175,55,.08)'">📋 Manage Bookings</button>
+            <button onclick="switchPanel('admin-panel-users')" style="padding:14px 18px;background:rgba(255,255,255,.04);border:1px solid var(--glass-border);border-radius:12px;color:rgba(255,255,255,.7);font-weight:600;font-size:.85rem;cursor:pointer;font-family:inherit;transition:all .2s ease" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='rgba(255,255,255,.04)'">👥 View Members</button>
+            <button onclick="switchPanel('admin-panel-settings')" style="padding:14px 18px;background:rgba(255,255,255,.04);border:1px solid var(--glass-border);border-radius:12px;color:rgba(255,255,255,.7);font-weight:600;font-size:.85rem;cursor:pointer;font-family:inherit;transition:all .2s ease" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='rgba(255,255,255,.04)'">⚙️ Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview -->
+      <div class="dash-panel" id="admin-panel-overview">
+        <div class="admin-kpi-row">
+          <div class="stat-card gold">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value">284</div>
+            <div class="stat-label">Total Members</div>
+            <div class="stat-change up">↑ 18 this month</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value">47</div>
+            <div class="stat-label">Active Bookings</div>
+            <div class="stat-change up">↑ 9 today</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">💼</div>
+            <div class="stat-value">18/24</div>
+            <div class="stat-label">Spaces Occupied</div>
+            <div class="stat-change up">↑ 75% occupancy</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value">₹3.8L</div>
+            <div class="stat-label">Monthly Revenue</div>
+            <div class="stat-change up">↑ 22% vs last month</div>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-bottom:24px">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Revenue (Last 6 Months)</div><div class="card-sub">Monthly breakdown</div></div>
+            </div>
+            <div class="card-body">
+              <div class="revenue-bar-chart">
+                <div class="rev-bar" style="height:55%" title="Jan - ₹2.1L"></div>
+                <div class="rev-bar" style="height:68%" title="Feb - ₹2.6L"></div>
+                <div class="rev-bar" style="height:72%" title="Mar - ₹2.7L"></div>
+                <div class="rev-bar" style="height:60%" title="Apr - ₹2.3L"></div>
+                <div class="rev-bar" style="height:85%" title="May - ₹3.2L"></div>
+                <div class="rev-bar" style="height:100%" title="Jun - ₹3.8L"></div>
+              </div>
+              <div class="rev-months">
+                <div class="rev-month">Jan</div><div class="rev-month">Feb</div>
+                <div class="rev-month">Mar</div><div class="rev-month">Apr</div>
+                <div class="rev-month">May</div><div class="rev-month">Jun</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Recent Members</div><div class="card-sub">New sign-ups this month</div></div>
+            </div>
+            <div class="card-body">
+              <div class="user-row">
+                <div class="user-mini-avatar">R</div>
+                <div class="user-row-info"><div class="user-row-name">Rahul Sharma</div><div class="user-row-email">rahul@startup.in</div></div>
+                <span class="status-pill status-active">Active</span>
+              </div>
+              <div class="user-row">
+                <div class="user-mini-avatar">P</div>
+                <div class="user-row-info"><div class="user-row-name">Priya Nair</div><div class="user-row-email">priya@design.co</div></div>
+                <span class="status-pill status-active">Active</span>
+              </div>
+              <div class="user-row">
+                <div class="user-mini-avatar">A</div>
+                <div class="user-row-info"><div class="user-row-name">Arjun Menon</div><div class="user-row-email">arjun@dev.io</div></div>
+                <span class="status-pill status-pending">Pending</span>
+              </div>
+              <div class="user-row">
+                <div class="user-mini-avatar">S</div>
+                <div class="user-row-info"><div class="user-row-name">Sneha Kapoor</div><div class="user-row-email">sneha@finance.com</div></div>
+                <span class="status-pill status-active">Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Bookings -->
+      <div class="dash-panel" id="admin-panel-bookings">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">All Bookings</div><div class="card-sub">Complete booking log</div></div>
+            <button class="btn-sm" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--ink);border:none;padding:9px 18px">Export CSV</button>
+          </div>
+          <div class="card-body">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Member</th><th>Space</th><th>Date</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>#BK001</td><td>Rahul Sharma</td><td>Private Office 4A</td><td>22 Jun</td><td>₹1,200</td><td><span class="status-pill status-active">Active</span></td><td><button class="btn-sm">View</button></td></tr>
+                <tr><td>#BK002</td><td>Priya Nair</td><td>Hot Desk B</td><td>22 Jun</td><td>₹400</td><td><span class="status-pill status-active">Active</span></td><td><button class="btn-sm">View</button></td></tr>
+                <tr><td>#BK003</td><td>Arjun Menon</td><td>Meeting Room 2</td><td>21 Jun</td><td>₹800</td><td><span class="status-pill status-pending">Upcoming</span></td><td><button class="btn-sm">View</button></td></tr>
+                <tr><td>#BK004</td><td>Sneha Kapoor</td><td>Event Hall</td><td>20 Jun</td><td>₹3,600</td><td><span class="status-pill status-expired">Completed</span></td><td><button class="btn-sm">View</button></td></tr>
+                <tr><td>#BK005</td><td>Vikram Rao</td><td>Virtual Office</td><td>19 Jun</td><td>₹2,500</td><td><span class="status-pill status-expired">Completed</span></td><td><button class="btn-sm">View</button></td></tr>
+                <tr><td>#BK006</td><td>Divya Singh</td><td>Private Office 2B</td><td>18 Jun</td><td>₹1,200</td><td><span class="status-pill status-expired">Completed</span></td><td><button class="btn-sm">View</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users -->
+      <div class="dash-panel" id="admin-panel-users">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">All Members</div><div class="card-sub">Manage user accounts</div></div>
+            <button class="btn-sm" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--ink);border:none;padding:9px 18px">+ Add Member</button>
+          </div>
+          <div class="card-body">
+            <table class="data-table">
+              <thead><tr><th>Member</th><th>Email</th><th>Plan</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td>Rahul Sharma</td><td>rahul@startup.in</td><td>Professional</td><td>Mar 2026</td><td><span class="status-pill status-active">Active</span></td><td style="display:flex;gap:6px"><button class="btn-sm">Edit</button><button class="btn-sm">Suspend</button></td></tr>
+                <tr><td>Priya Nair</td><td>priya@design.co</td><td>Hot Desk</td><td>Apr 2026</td><td><span class="status-pill status-active">Active</span></td><td style="display:flex;gap:6px"><button class="btn-sm">Edit</button><button class="btn-sm">Suspend</button></td></tr>
+                <tr><td>Arjun Menon</td><td>arjun@dev.io</td><td>Enterprise</td><td>Jan 2026</td><td><span class="status-pill status-pending">Pending</span></td><td style="display:flex;gap:6px"><button class="btn-sm">Edit</button><button class="btn-sm">Approve</button></td></tr>
+                <tr><td>Sneha Kapoor</td><td>sneha@finance.com</td><td>Professional</td><td>May 2026</td><td><span class="status-pill status-active">Active</span></td><td style="display:flex;gap:6px"><button class="btn-sm">Edit</button><button class="btn-sm">Suspend</button></td></tr>
+                <tr><td>Vikram Rao</td><td>vikram@tech.co</td><td>Virtual</td><td>Feb 2026</td><td><span class="status-pill status-expired">Expired</span></td><td style="display:flex;gap:6px"><button class="btn-sm">Edit</button><button class="btn-sm">Renew</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="dash-panel" id="admin-panel-settings">
+        <div class="card" style="max-width:560px">
+          <div class="card-header"><div><div class="card-title">Space Settings</div><div class="card-sub">Manage workspace configuration</div></div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:rgba(255,255,255,.03);border-radius:12px;border:1px solid rgba(255,255,255,.07)">
+                <div><div style="font-weight:600;font-size:.9rem;margin-bottom:3px">Online Booking</div><div style="font-size:.78rem;color:rgba(255,255,255,.4)">Allow members to book online</div></div>
+                <div style="width:44px;height:24px;background:var(--accent);border-radius:99px;position:relative;cursor:pointer"><div style="width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;right:3px;top:3px"></div></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:rgba(255,255,255,.03);border-radius:12px;border:1px solid rgba(255,255,255,.07)">
+                <div><div style="font-weight:600;font-size:.9rem;margin-bottom:3px">Email Notifications</div><div style="font-size:.78rem;color:rgba(255,255,255,.4)">Send booking confirmations</div></div>
+                <div style="width:44px;height:24px;background:var(--accent);border-radius:99px;position:relative;cursor:pointer"><div style="width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;right:3px;top:3px"></div></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:rgba(255,255,255,.03);border-radius:12px;border:1px solid rgba(255,255,255,.07)">
+                <div><div style="font-weight:600;font-size:.9rem;margin-bottom:3px">Auto-invoice</div><div style="font-size:.78rem;color:rgba(255,255,255,.4)">Generate invoices automatically</div></div>
+                <div style="width:44px;height:24px;background:rgba(255,255,255,.1);border-radius:99px;position:relative;cursor:pointer"><div style="width:18px;height:18px;background:rgba(255,255,255,.4);border-radius:50%;position:absolute;left:3px;top:3px"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-dash -->
+
+  </main>
+</div>
+
+<script>
+// ── AUTH CHECK ──────────────────────────────────────
+const user = JSON.parse(localStorage.getItem('stackly_user') || 'null');
+if (!user) { window.location.href = 'login.html'; }
+
+const isAdmin = user && user.role === 'admin';
+const email = user ? user.email : '';
+const emailShort = email.length > 22 ? email.substring(0, 20) + '…' : email;
+const initial = email ? email[0].toUpperCase() : 'U';
+const name = email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+
+// ── POPULATE NAV ────────────────────────────────────
+document.getElementById('navAvatar').textContent = initial;
+document.getElementById('navEmail').textContent = emailShort;
+const roleBadge = document.getElementById('navRoleBadge');
+roleBadge.textContent = isAdmin ? '🛠️ Admin' : '👤 Member';
+roleBadge.className = 'user-role-badge ' + (isAdmin ? 'role-admin' : 'role-member');
+
+// ── POPULATE GREETING ───────────────────────────────
+document.getElementById('greetingName').textContent = name;
+document.getElementById('greetingRole').textContent = isAdmin
+  ? 'Admin Dashboard — Full system overview and controls'
+  : 'Member Dashboard — Your bookings, membership & activity';
+var dashGreeting = document.getElementById('dashGreetingName');
+if (dashGreeting) dashGreeting.textContent = name;
+
+// ── SHOW CORRECT DASH ───────────────────────────────
+document.getElementById(isAdmin ? 'admin-dash' : 'member-dash').style.display = 'block';
+
+// ── POPULATE MEMBER PROFILE ─────────────────────────
+if (!isAdmin) {
+  document.getElementById('profileAvatar').textContent = initial;
+  document.getElementById('profileAvatar2').textContent = initial;
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileEmail').textContent = email;
+  document.getElementById('profileNameInput').value = name;
+  document.getElementById('profileEmailInput').value = email;
+}
+
+// ── SIDEBAR CONFIG ──────────────────────────────────
+const memberNav = [
+  { icon:'📊', label:'Dashboard', panel:'panel-dashboard' },
+  { icon:'🏠', label:'Overview',  panel:'panel-overview' },
+  { icon:'📅', label:'My Bookings', panel:'panel-bookings' },
+  { icon:'👤', label:'Profile',   panel:'panel-profile' },
+];
+const adminNav = [
+  { icon:'📊', label:'Dashboard', panel:'admin-panel-dashboard' },
+  { icon:'📊', label:'Overview',  panel:'admin-panel-overview' },
+  { icon:'📋', label:'All Bookings', panel:'admin-panel-bookings' },
+  { icon:'👥', label:'Members',   panel:'admin-panel-users' },
+  { icon:'⚙️', label:'Settings',  panel:'admin-panel-settings' },
+];
+const navItems = isAdmin ? adminNav : memberNav;
+
+// ── BUILD SIDEBAR ────────────────────────────────────
+function buildNav(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  navItems.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'sidebar-link' + (i === 0 ? ' active' : '');
+    btn.dataset.panel = item.panel;
+    btn.innerHTML = `<span class="sidebar-icon">${item.icon}</span>${item.label}`;
+    btn.addEventListener('click', () => {
+      switchPanel(item.panel);
+      document.getElementById('mobileMenu').classList.remove('open');
+      const ham = document.getElementById('hamburger');
+      if (ham) ham.classList.remove('open');
+    });
+    el.appendChild(btn);
+  });
+}
+
+buildNav('sidebar');
+buildNav('mobileSidebar');
+buildNav('mobileSidebarLinks');
+// Add logout to mobile sidebar
+(function() {
+  var ms = document.getElementById('mobileSidebar');
+  if (ms) {
+    var lo = document.createElement('button');
+    lo.className = 'sidebar-logout';
+    lo.textContent = '🚪 Logout';
+    lo.addEventListener('click', doLogout);
+    ms.appendChild(lo);
+  }
+})();
+
+// ── SWITCH PANEL ─────────────────────────────────────
+function switchPanel(panelId) {
+  // Hide all panels
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  // Show target
+  const target = document.getElementById(panelId);
+  if (target) target.classList.add('active');
+  // Update sidebar active state
+  document.querySelectorAll('.sidebar-link').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.panel === panelId);
+  });
+}
+
+// ── LOGOUT ───────────────────────────────────────────
+function doLogout() {
+  localStorage.removeItem('stackly_user');
+  window.location.href = 'login.html';
+}
+document.getElementById('logoutBtn').addEventListener('click', doLogout);
+document.getElementById('mobileLogout').addEventListener('click', doLogout);
+
+// ── MOBILE EMAIL ─────────────────────────────────────
+document.getElementById('mobileEmail').textContent = email;
+
+// ── HAMBURGER ────────────────────────────────────────
+const ham = document.getElementById('hamburger');
+if (ham) {
+  ham.addEventListener('click', () => {
+    ham.classList.toggle('open');
+    document.getElementById('mobileMenu').classList.toggle('open');
+  });
+};
+
+// ─── PREMIUM SCROLL AND TEXT ANIMATIONS ─────────────────
+function splitTextIntoWords(element) {
+  function processNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent;
+      if (text.trim() === '') return;
+      
+      const words = text.split(/(\s+)/);
+      const fragment = document.createDocumentFragment();
+      
+      words.forEach(word => {
+        if (word.trim() === '') {
+          fragment.appendChild(document.createTextNode(word));
+        } else {
+          const outer = document.createElement('span');
+          outer.className = 'anim-word';
+          
+          const inner = document.createElement('span');
+          inner.className = 'anim-word-inner';
+          inner.textContent = word;
+          
+          outer.appendChild(inner);
+          fragment.appendChild(outer);
+        }
+      });
+      
+      node.parentNode.replaceChild(fragment, node);
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      if (node.classList.contains('anim-word') || node.classList.contains('anim-word-inner') || node.tagName === 'A' || node.tagName === 'BUTTON') return;
+      const children = Array.from(node.childNodes);
+      children.forEach(child => processNode(child));
+    }
+  }
+  processNode(element);
+}
+
+function initScrollAnimations() {
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Split all section titles and subtexts into words for staggered reveal
+  document.querySelectorAll('.section-title, .section-sub:not(#heroSub)').forEach(el => {
+    if (el.children.length === 0 || (el.children.length > 0 && !el.querySelector('.anim-word'))) {
+      splitTextIntoWords(el);
+    }
+  });
+
+  // Animate sections when scrolled into view
+  document.querySelectorAll('section, .stats-strip, .footer-main').forEach(sec => {
+    const sectionTitle = sec.querySelector('.section-title');
+    const sectionLabel = sec.querySelector('.section-label');
+    const sectionSub = sec.querySelector('.section-sub');
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: sec,
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      }
+    });
+
+    if (sectionLabel) {
+      tl.fromTo(sectionLabel, 
+        { opacity: 0, y: 15 }, 
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }
+      );
+    }
+    if (sectionTitle) {
+      const words = sectionTitle.querySelectorAll('.anim-word-inner');
+      if (words.length > 0) {
+        tl.to(words, 
+          { y: '0%', opacity: 1, duration: 0.6, stagger: 0.02, ease: 'power3.out' }, 
+          '-=0.3'
+        );
+      } else {
+        tl.fromTo(sectionTitle, 
+          { opacity: 0, y: 20 }, 
+          { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 
+          '-=0.3'
+        );
+      }
+    }
+    if (sectionSub) {
+      const words = sectionSub.querySelectorAll('.anim-word-inner');
+      if (words.length > 0) {
+        tl.to(words, 
+          { y: '0%', opacity: 1, duration: 0.5, stagger: 0.01, ease: 'power2.out' }, 
+          '-=0.4'
+        );
+      } else {
+        tl.fromTo(sectionSub, 
+          { opacity: 0, y: 15 }, 
+          { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 
+          '-=0.4'
+        );
+      }
+    }
+  });
+
+  // Parallax Scrolling for Images (About main image, gallery cards, service card banner images)
+  document.querySelectorAll('.about-main-img, .gallery-item img, .service-img-wrap img').forEach(img => {
+    const parent = img.parentElement;
+    if (parent) {
+      parent.style.overflow = 'hidden';
+      parent.style.position = 'relative';
+      
+      img.style.height = '125%';
+      img.style.width = '100%';
+      img.style.objectFit = 'cover';
+      img.style.position = 'relative';
+      
+      gsap.fromTo(img, 
+        { yPercent: -12 },
+        {
+          yPercent: 12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: parent,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true
+          }
+        }
+      );
+    }
+  });
+
+  // Staggered grid items reveal
+  const gridSelectors = [
+    { grid: '.services-grid', items: '.service-card' },
+    { grid: '.gallery-grid', items: '.gallery-item' },
+    { grid: '.pricing-grid', items: '.pricing-card' },
+    { grid: '.blog-grid', items: '.blog-card' },
+    { grid: '.stats-grid', items: '.stat-item' },
+    { grid: '.amenities-grid', items: '.amenity-item' },
+    { grid: '.faq-grid', items: '.faq-item' },
+    { grid: '.two-col', items: '.about-visual, .reveal-right, .reveal-left' },
+    { grid: '.quick-grid', items: '.quick-btn' }
+  ];
+
+  gridSelectors.forEach(cfg => {
+    document.querySelectorAll(cfg.grid).forEach(gridEl => {
+      const items = gridEl.querySelectorAll(cfg.items);
+      if (items.length > 0) {
+        gsap.fromTo(items, 
+          { y: 35, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: gridEl,
+              start: 'top 88%',
+              toggleActions: 'play none none none'
+            }
+          }
+        );
+      }
+    });
+  });
+
+  // Subtle button click/hover scaling and arrow slide
+  document.querySelectorAll('.btn-primary, .btn-outline, .btn-logout, .nav-cta, .nav-signup').forEach(btn => {
+    btn.addEventListener('mouseenter', () => {
+      gsap.to(btn, { scale: 1.02, duration: 0.25, ease: 'power2.out' });
+      const arrow = btn.querySelector('span');
+      if (arrow) {
+        gsap.to(arrow, { x: 5, duration: 0.25, ease: 'power2.out' });
+      }
+    });
+    btn.addEventListener('mouseleave', () => {
+      gsap.to(btn, { scale: 1, duration: 0.25, ease: 'power2.out' });
+      const arrow = btn.querySelector('span');
+      if (arrow) {
+        gsap.to(arrow, { x: 0, duration: 0.25, ease: 'power2.out' });
+      }
+    });
+  });
+}
+
+
+// ─── DASHBOARD ENTRANCE ANIMATION ─────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  document.body.classList.add('js-animated');
+  
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  
+  // Set initial states
+  gsap.set('nav .nav-logo img', { opacity: 0, y: -15 });
+  gsap.set('nav .nav-right', { opacity: 0, y: -15 });
+  gsap.set('.sidebar-link', { opacity: 0, x: -20 });
+  gsap.set('.dash-greeting h1, .dash-greeting p', { opacity: 0, y: 20 });
+  gsap.set('.stat-card', { opacity: 0, y: 30 });
+  gsap.set('.card', { opacity: 0, y: 30 });
+
+  // Animate nav
+  tl.to('nav .nav-logo img', { opacity: 1, y: 0, duration: 0.5 }, 0.15);
+  tl.to('nav .nav-right', { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, 0.25);
+  
+  // Sidebar stagger
+  tl.to('.sidebar-link', { opacity: 1, x: 0, duration: 0.5, stagger: 0.04 }, 0.35);
+  
+  // Content greeting
+  tl.to('.dash-greeting h1, .dash-greeting p', { opacity: 1, y: 0, duration: 0.6, stagger: 0.1 }, 0.4);
+  
+  // Widget grid
+  tl.to('.stat-card', { opacity: 1, y: 0, duration: 0.6, stagger: 0.06 }, 0.5);
+  tl.to('.card', { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.55);
+
+  initScrollAnimations();
+});
+
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 | Stackly - Page Not Found</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#2A085C;
+  --ink2:#3D1A75;
+  --accent:#D4AF37;
+  --accent2:#FAF3E0;
+  --accent3:#FFF8E7;
+  --text-light:#FAF3E0;
+  --radius:16px;
+}
+html,body{height:100%}
+body{font-family:'Inter',sans-serif;background:var(--ink);color:var(--text-light);display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+.content{position:relative;z-index:1;text-align:center;padding:24px;max-width:500px}
+.code{font-family:'Syne',sans-serif;font-size:clamp(6rem,15vw,12rem);font-weight:800;color:var(--accent);text-shadow:0 0 40px rgba(212,175,55,.4),0 0 80px rgba(212,175,55,.2);line-height:1.2;margin-bottom:8px}
+.title{font-family:'Syne',sans-serif;font-size:clamp(1.2rem,3vw,1.8rem);font-weight:700;margin-bottom:12px}
+.desc{color:rgba(255,255,255,.65);font-size:.95rem;line-height:1.7;margin-bottom:32px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--ink);padding:14px 32px;border-radius:99px;font-weight:700;font-size:.95rem;text-decoration:none;border:none;cursor:pointer;transition:all .3s ease;box-shadow:0 8px 32px rgba(212,175,55,.25)}
+.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 48px rgba(212,175,55,.4)}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="content">
+  <div class="code">404</div>
+  <div class="title">Page Not Found</div>
+  <p class="desc">This social feature hasn't been built yet.<br>We're working on it — check back soon!</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <a href="index.html" class="btn">← Back to Home</a>
+    <button onclick="history.back()" class="btn" style="background:transparent;border:1.5px solid rgba(255,255,255,.25);color:#fff;box-shadow:none">← Go Back</button>
+  </div>
+</div>
+<script>
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,particles=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+class Particle{
+  constructor(){this.reset()}
+  reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.r=Math.random()*1.5+.5;this.vx=(Math.random()-.5)*.3;this.vy=(Math.random()-.5)*.3;this.alpha=Math.random()*.4+.1;this.hue=Math.random()<.5?(Math.random()*30+260):(Math.random()*20+40)}
+  update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset()}
+  draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`hsla(${this.hue},85%,62%,${this.alpha})`;ctx.fill()}
+}
+for(let i=0;i<120;i++)particles.push(new Particle());
+function drawConnections(){for(let i=0;i<particles.length;i++){for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x;const dy=particles[i].y-particles[j].y;const d=Math.sqrt(dx*dx+dy*dy);if(d<100){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(212,175,55,${.08*(1-d/100)})`;ctx.lineWidth=.5;ctx.stroke()}}}}
+function animBG(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.update();p.draw()});drawConnections();requestAnimationFrame(animBG)}
+animBG();
+</script>
+</body>
+</html>
